@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Notice Board</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body, html { height: 100vh; overflow: hidden; font-family: Arial, sans-serif; }
+
+      .container {
+        display: grid;
+        grid-template-columns: 18% 18% 18% 46%; /* percentage width of each column */
+        grid-template-rows: 33.33% 33.33% 33.33%; /* percentage height of each row */
+        height: 100vh;
+        gap: 4px;
+        padding: 4px;
+        background: #000;
+      }
+
+      .panel {
+        position: relative;
+        overflow: hidden;
+        border: 3px solid red;
+        animation: glow 4s infinite;
+      }
+
+      .small { background: #f0f0f0; }
+
+      .wide {
+        grid-column: 1 / 4; /* Spans the first 3 columns (full width of the panels above) */
+        background: #e0e0e0; /* Slightly different background to distinguish it */
+      }
+
+      .big {
+        grid-row: 1 / 4; /* Spans all 3 rows */
+        grid-column: 4;
+        background: #d0d0d0;
+      }
+
+      iframe {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        border: none;
+      }
+
+      /* Navigation Dots - Bottom Right */
+      .dots-container {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        display: flex;
+        gap: 12px;
+        z-index: 20;
+        opacity: 0;
+        transition: opacity 0.6s ease;
+      }
+
+      .dot {
+        width: 14px;
+        height: 14px;
+        background: white;
+        border: 2px solid #333;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.4s ease;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+      }
+
+      .dot.active {
+        width: 28px;
+        background: #00ffcc;
+        border-color: #00ffcc;
+        box-shadow: 0 0 16px #00ffcc, 0 0 24px rgba(0, 255, 204, 0.6);
+      }
+
+      /* Show dots only after first load */
+      .dots-container.visible {
+        opacity: 1;
+      }
+
+      @keyframes glow {
+        0%,100% { border-color: red;     box-shadow: 0 0 15px red; }
+        25%     { border-color: blue;    box-shadow: 0 0 15px blue; }
+        50%     { border-color: green;   box-shadow: 0 0 15px green; }
+        75%     { border-color: yellow;  box-shadow: 0 0 15px yellow; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- 6 Small Panels (top two rows) -->
+      <div class="panel small"><iframe src="https://docs.google.com/presentation/d/1_fsTJmZyYu0wLLrYc1U7y45cMYWAJkd4/embed?rm=minimal&loop=true&delayms=30000"></iframe></div>
+      <div class="panel small"><iframe src="https://docs.google.com/presentation/d/1zCo5H5psMJ4FuoxozsA77-dZdCtRX9jM/embed?rm=minimal&loop=true&ms=30000"></iframe></div>
+      <div class="panel small"><iframe src="https://docs.google.com/presentation/d/1OjN9N0B00diRmCTk9_nUIpykssHv01SN/embed?rm=minimal&loop=true&ms=30000"></iframe></div>
+      <div class="panel small"><iframe src="https://docs.google.com/presentation/d/1b0_hbfGoyun2MvU9KnhyrnZl86isQbfp/embed?rm=minimal&loop=true&ms=30000"></iframe></div>
+      <div class="panel small"><iframe src="https://docs.google.com/presentation/d/1FvEQ3VxZ6jSKOKsQwg7tMKpXeBrZFEV-/embed?rm=minimal&loop=true&ms=30000"></iframe></div>
+      <div class="panel small"><iframe src="https://docs.google.com/presentation/d/1hrGB6AXFp5hksV27OUl__Ela1Tmbtgdd/embed?rm=minimal&loop=true&ms=30000"></iframe></div>
+
+      <!-- bottom row, full width of the 3 columns above) -->
+            <div class="panel wide"><iframe src="https://docs.google.com/presentation/d/1jOfxwHWAOSzNsFIBpKU_paBOO7ClhUER/embed?rm=minimal&loop=true&ms=30000"></iframe></div>
+
+      <!-- Big Panel (spans full height on the right) -->
+      <div class="panel big" id="bigPanel">
+        <iframe id="panel7" src=""></iframe>
+
+        <!-- indicates the number and current position of the document on the big panel -->
+        <div class="dots-container" id="dotsContainer"></div>
+      </div>
+    </div>
+
+    <script>
+      const slides = [
+        "https://drive.google.com/file/d/1QJY9FGtLfFcKDww9B5NWb5lIcWUS2kT0/preview#toolbar=0&navpanes=0",
+        "https://drive.google.com/file/d/1h8mDI6m8kNfZyQFLno8HcZpE7nwXxQTR/preview#toolbar=0&navpanes=0",
+        "https://drive.google.com/file/d/1XkQQSGKlSwF3No0HPeMXG8PTZX1xLFAi/preview#toolbar=0&navpanes=0",
+        "https://drive.google.com/file/d/1AU1_0OzCzt2s0fB7fenNkgYixo_mQRdv/preview#toolbar=0&navpanes=0",
+        "https://drive.google.com/file/d/1KE472onuZMrldNeNBw1RK4JsqOCvoB0i/preview#toolbar=0&navpanes=0",
+        "https://drive.google.com/file/d/1S_JFOsbQ99aUN7PPZ0ZTBjBzb9gsOFFv/preview#toolbar=0&navpanes=0",
+        "https://drive.google.com/file/d/1zJjQaNg0qOQoq24fahKqvlXljz52Tist/preview#toolbar=0&navpanes=0",
+        "https://drive.google.com/file/d/1M5tSZmVbYZZVR_waDSZ3IVSRNJPswJhD/preview#toolbar=0&navpanes=0",
+        "https://drive.google.com/file/d/1CH-VJH6Jz7qTL7fEykW0rFhxfJzE1DG6/preview#toolbar=0&navpanes=0",
+        // "https://drive.google.com/file/d/1JjPrnpBEtOYtjzruZB5JDq97NBOoYdvB/preview#toolbar=0&navpanes=0", // Editable powerpoint
+        // Add or remove lines above - dots update automatically 
+      ];
+
+      const iframe = document.getElementById("panel7");
+      const dotsContainer = document.getElementById("dotsContainer");
+      let currentIndex = 0;
+
+      // Create dots dynamically
+      slides.forEach((_, i) => {
+        const dot = document.createElement("div");
+        dot.classList.add("dot");
+        if (i === 0) dot.classList.add("active");
+        dot.addEventListener("click", () => goToSlide(i));
+        dotsContainer.appendChild(dot);
+      });
+
+      const dots = document.querySelectorAll(".dot");
+
+      function goToSlide(index) {
+        currentIndex = index;
+        iframe.src = slides[index] + "?t=" + Date.now();
+
+        // Update active dot
+        dots.forEach((dot, i) => {
+          dot.classList.toggle("active", i === index);
+        });
+      }
+
+      // Show first slide + reveal dots when loaded
+      iframe.onload = () => {
+        dotsContainer.classList.add("visible");
+      };
+
+      // Start with first slide
+      goToSlide(0);
+
+      // Auto-advance every 30 seconds
+      setInterval(() => {
+        goToSlide((currentIndex + 1) % slides.length);
+      }, 30000);
+    </script>
+  </body>
+</html>
